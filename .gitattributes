@@ -1,0 +1,11 @@
+# Keep line endings sane across Windows and everything else.
+* text=auto eol=lf
+
+# These are run by cmd.exe and PowerShell on Windows and want CRLF.
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Never touched.
+*.png binary
+*.jpg binary
+*.bin binary
