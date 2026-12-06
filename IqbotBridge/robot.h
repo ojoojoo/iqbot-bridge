@@ -23,6 +23,7 @@
 
 #include <Arduino.h>
 #include <BluetoothSerial.h>
+#include <functional>
 
 namespace proto {
 
@@ -295,6 +296,16 @@ class Robot {
   /* ---- files, relative to /mnt/disk ---- */
   bool listDir(const String &relPath, DirEntry *out, int max, int &count);
   bool readFile(const String &relPath, String &out, uint32_t maxBytes = 65535);
+
+  /* Binary-safe read. readFile above accumulates the whole file into a
+     String and the caller JSON-escapes it, which rules out anything with
+     a NUL or a high byte in it, and the heap budget rules out anything
+     bigger than a few kB anyway. A JPEG from the robot's camera is both.
+     This hands each chunk straight to the sink as it arrives and keeps
+     nothing, so file size stops mattering. Return false from the sink to
+     stop early. */
+  bool streamFile(const String &relPath,
+                  std::function<bool(const uint8_t *, size_t)> sink);
   bool writeFileTo(const String &relPath, const uint8_t *data, uint32_t len);
 
  private:

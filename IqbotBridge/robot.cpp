@@ -634,6 +634,42 @@ bool Robot::readFile(const String &relPath, String &out, uint32_t maxBytes) {
   return true;
 }
 
+bool Robot::streamFile(const String &relPath,
+                       std::function<bool(const uint8_t *, size_t)> sink) {
+  /* Same conversation as readFile, but each chunk is handed straight to
+     the sink and then dropped, so a 30 kB JPEG costs the same heap as a
+     512-byte text file. Nothing is escaped, so binary survives. */
+  uint8_t token = 0;
+  if (!openPath(FILE_MODE_READ, relPath, token)) return false;
+
+  const uint16_t want = 512;
+  for (;;) {
+    clearFlags();
+    uint8_t pkt[4] = { FILE_GET, token, (uint8_t)(want & 0xFF), (uint8_t)(want >> 8) };
+    if (!send(pkt, 4)) return false;
+
+    uint32_t deadline = millis() + FILE_TIMEOUT_MS;
+    while (!sawFileData && !sawFileResult) {
+      if (!recvChunk(deadline)) {
+        fail("no answer streaming " + relPath);
+        return false;
+      }
+    }
+    if (sawFileResult && !sawFileData) break;
+
+    size_t n = fileChunk.length();
+    if (n == 0) break;
+    if (!sink((const uint8_t *)fileChunk.c_str(), n)) {
+      closeToken(token);
+      return true;              /* caller asked to stop; not an error */
+    }
+    if (n < want) break;        /* short chunk means end of file */
+  }
+
+  closeToken(token);
+  return true;
+}
+
 bool Robot::writeFileTo(const String &relPath, const uint8_t *data, uint32_t len) {
   /* Mode 2 truncates an existing file, so this overwrites. Callers that
      must not clobber anything check for the file first. */

@@ -159,6 +159,145 @@ without a firmware change.
 
 ## Behaviour worth knowing
 
+**The RJ12 socket is a real RS-232 port, and it is dead.** Recorded here
+because it looks like an obvious shortcut and it is not, and because
+nothing published says so.
+
+There is an RJ12 jack on the back of the robot, driven by a **Sipex
+SP3223E** RS-232 transceiver, date code 0637, original to the board. The
+conductors map to the chip like this:
+
+| RJ12 pin | Chip pin | Signal | Logic-side pin |
+| --- | --- | --- | --- |
+| 2 | 18 | GND | — |
+| 3 | 8 `T2OUT` | CTS, robot to host | 12 `T2IN` |
+| 5 | 16 `R1IN` | RTS, host to robot | 15 `R1OUT` |
+| 6 | 17 `T1OUT` | data, robot to host | 13 `T1IN` |
+
+Note the split: channel 1 carries data-out and RTS-in, channel 2 carries
+CTS-out and data-in, so the robot's incoming data arrives at `R2IN` (9)
+and reaches the processor at `R2OUT` (10), not at `R1OUT`.
+
+Measured, with the robot powered and running normally:
+
+* `T1OUT` at the connector: 0.15 to 0.2 V, drifting. An idle RS-232 line
+  sits at -5 to -12 V, so nothing is driving it.
+* `T1IN`, the logic-side transmit, upstream of a driver that can be shut
+  down: flat at 0 V with 109 mV of noise. A UART idles *high*. This one
+  does not idle high; it is simply low.
+* A falling-edge trigger at 1.49 V, armed across a full power cycle,
+  never fired. There is no boot banner and no traffic of any kind.
+
+So the hardware for a serial port is fitted and nothing drives it. The
+robot runs Linux 2.4.26 on an ARM920T i.MX1, and `/proc/tty/driver/ttyMX`
+names the three UARTs by their traffic:
+
+```
+0: irq:29  tx:20199  rx:0        the kernel console, transmit only
+1: irq:23  tx:3957   rx:8024     the Bluetooth module - our own link
+2: irq:23  tx:0      rx:0        never used
+```
+
+ttyMX2 is the obvious candidate for the RJ12. Chasing it to the end:
+
+* There is **no device node** for it. `/dev` holds no `ttyMX*` entry at
+  all, and `/dev` lives on the read-only cramfs root, so one cannot be
+  added there.
+* A node can be made anyway. `/tmp` is tmpfs, programs run as root, and
+  `mknod("/tmp/mx2", S_IFCHR|0600, (4<<8)|66)` succeeds - major 4, minor
+  66, per the driver table.
+* Opening it succeeds. `tcsetattr` then fails, **every write is refused,
+  and the port's counters never leave zero.**
+
+The conclusion is that the third UART is registered by the driver but
+not actually clocked or pin-muxed on this board. Tapping the
+transceiver's logic side would have been attractive - 3.3 V, no level
+shifter, and dropping Bluetooth entirely would free the ~100 kB of heap
+Bluedroid occupies while leaving the robot's own Bluetooth free for
+another client. None of it is reachable. `examples/ttymx2-probe.c` is
+the program that settled it.
+
+**The camera, without touching the video stream.** The robot's own
+`take_picture()` writes a 640x480 JPEG into `pictures/` on its
+filesystem, and the file-transfer capability can read it back out. That
+makes vision reachable without ever implementing the video chunks the
+Android app uses — write `1` to Brain register 3 to fire the shutter,
+read register 5 for the index, then fetch `pictures/pictNNNN.jpg`.
+
+**The camera holds exactly 50 pictures, and the listing lies about it.**
+Brain register 5 returns 254 when the store is full, and the store is full
+at 50 files - `pict0001.jpg` through `pict0050.jpg`. Three things about
+this cost an evening to work out:
+
+* `/api/dir` **truncates at 30 entries**, so for a long time the robot
+  appeared to hold 30 pictures when it held 50. Count files with a user
+  program (`examples/picstat.c`), not with the directory listing.
+* **Truncating a picture to zero bytes does not free its slot.** The cap
+  counts directory entries, not bytes. Disk space is never the constraint:
+  the partition is 9216 KB with over 6 MB free while the camera refuses.
+* The 254 is **latched**, not recomputed when you read it. After freeing
+  slots the register still reads 254; it only corrects itself on the next
+  successful shot, which then lands in the lowest free slot.
+
+The file-transfer capability has no delete, but a user program runs as
+root and can call `unlink`. `examples/picfree.c` does exactly that, from a
+hard-coded whitelist of indices rather than a pattern, so it can only ever
+remove files that have already been archived off the robot.
+
+Two things were in the way, both now dealt with:
+
+* `/api/get` wraps a file in JSON and cannot carry binary — a JPEG comes
+  back as a parse error. `/api/raw` streams the bytes out instead,
+  chunk by chunk as they arrive from the robot, buffering none of them.
+  That matters on a board with ~28 kB of free heap and files of 25-33 kB.
+* Nothing in the UI ever listed anything but `programs/`. The Files tab
+  now has a camera roll.
+
+**Expect about twelve seconds a picture, and design around it.** The
+link carries one transfer at a time at roughly 2 kB/s. The camera roll
+was first built as a grid of thumbnails and that was a mistake: thirty
+images queued behind one Bluetooth link had loaded *none* of themselves
+after thirty seconds, and left enough browser connections parked against
+the single-threaded server to take the board down. It now lists the
+files and fetches one only when asked.
+
+A read-back caveat: register 5 answers 254 for *too many pictures* once
+the store is full, and the file protocol has no delete at all — only
+open, close, read, write and list. `/api/clear` therefore truncates a
+file to zero bytes and leaves the directory entry behind, which may or
+may not satisfy the robot's own counter. Save anything worth keeping
+before clearing it.
+
+**Letting a local model drive it.** `llmdrive.py` hands the robot to a
+model running in Ollama, through the same HTTP API everything else uses.
+Eight tools are exposed — drive, spin, head, arms, phrases, sounds, LEDs,
+display — and the model is called once per round with the sonar readings.
+
+```
+set IQBOT_MODEL=qwen3:14b
+python llmdrive.py 40            40 rounds on the real robot
+python llmdrive.py 10 --mock     no robot needed, prints the decisions
+```
+
+Reflexes stay out of the model's hands. `drive_forward` reads the sonar
+itself and refuses when anything is in range, and the refusal goes back
+as the tool result, so the model is told *why* and picks something else.
+The deadman in the firmware is still the backstop underneath that.
+
+One number worth knowing, because it is the difference between a robot
+that feels alive and one that does not: **set `num_ctx`**. Ollama's
+default 32K context sizes a KV cache that, stacked on a 14B model, fills
+a 16 GB card to 96% and pushes the overflow into shared host memory. On
+an RTX A4000 that drops prefill to ~150 tok/s while generation still
+reports a healthy 39, which reads as "the GPU is fine" right up until
+you time a turn. Dropping to 6144 took prefill for the same 1306-token
+prompt from 8.48 s to 1.05 s, VRAM from 96% to 71%, and the loop from
+about 29 s per round to 3.3. Override with `IQBOT_CTX` if needed.
+
+`timeollama.py` prints that breakdown for one turn — prompt tokens,
+prefill time, generation time, tokens per second — which is the quickest
+way to tell a slow model from a badly sized context.
+
 **Running the robot's own programs.** The robot stores ten C-like
 programs and can compile and run them itself. Two Brain registers drive
 it, and they are the ones the PC editor's Start button and the robot's

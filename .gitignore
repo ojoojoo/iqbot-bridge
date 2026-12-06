@@ -12,6 +12,20 @@ docs-private/
 *.pdf
 gpio-*.png
 
+# Pictures the robot took. These are photographs of the inside of someone's
+# home and workshop - they are the whole point of the camera work, and they
+# are exactly what must never be pushed to a public repository. Keep them,
+# look at them, do not publish them.
+camera-roll/
+seen/
+*.jpg
+*.jpeg
+
+# Scratch output from the pre-push scan; it is a copy of a diff and will
+# happily contain anything the diff contained.
+staged.txt
+
 # Anything carrying a real network, address or credential
 secrets.*
 local.*
+msg.txt 

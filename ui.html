@@ -364,6 +364,18 @@ input[type=range]{width:100%;height:42px}
     <p class="note">A running program drives the robot itself and ignores this page. Only one runs at a time, and nothing can be read back to say which &mdash; Stop stops whatever is going.</p>
   </div>
   <div class="card">
+    <h2>Camera roll</h2>
+    <div id="pics"><p class="note">Connect, then refresh to see what the camera has taken.</p></div>
+    <div class="grid2" style="margin-top:10px">
+      <button id="refreshpics">Refresh pictures</button>
+      <button class="hot" id="takepic">Take a picture</button>
+    </div>
+    <p class="note">The robot stores a limited number of shots and refuses to take
+      more once it is full &mdash; register 0/5 answers 254 when that happens.
+      Clearing truncates a file to zero bytes, because the file protocol has no
+      delete at all. Save anything you want first.</p>
+  </div>
+  <div class="card">
     <h2>Upload a program</h2>
     <label>Slot</label>
     <select id="upslot"></select>
@@ -1000,6 +1012,142 @@ function stopProgram(){
   });
 }
 
+/* ---------------------------------------------------------------- */
+/* camera roll                                                       */
+/*                                                                   */
+/* Pictures come back through /api/raw, which streams the bytes out  */
+/* unescaped. /api/get cannot carry them: it wraps the file in JSON  */
+/* and a JPEG is full of bytes that will not survive that.           */
+/* ---------------------------------------------------------------- */
+function picUrl(name){
+  return '/api/raw?path=' + encodeURIComponent('pictures/' + name);
+}
+
+function refreshPics(){
+  if (!linked){ el('pics').innerHTML = '<p class="note">Not connected.</p>'; return; }
+  api('/api/dir?path=pictures').then(function(s){
+    var box = el('pics');
+    box.innerHTML = '';
+    if (!s.ok){
+      box.innerHTML = '<p class="note err">' + (s.note || 'listing failed') + '</p>';
+      return;
+    }
+    var names = (s.entries || []).map(function(e){ return e.name; })
+      .filter(function(n){ return n !== '.' && n !== '..'; });
+    if (!names.length){
+      box.innerHTML = '<p class="note">No pictures on the robot.</p>';
+      return;
+    }
+    /* One picture at a time, on request. A 24 kB JPEG takes about twelve
+       seconds over the Bluetooth link, and the link carries one transfer
+       at a time, so a grid of thumbnails would queue thirty of them and
+       take six minutes to fill. */
+    names.forEach(function(n){
+      var row = document.createElement('div');
+      row.className = 'slot';
+
+      var nm = document.createElement('div');
+      nm.className = 'nm';
+      nm.innerHTML = '<b>' + n + '</b>';
+      row.appendChild(nm);
+
+      var view = document.createElement('button');
+      view.textContent = 'View';
+      view.addEventListener('click', function(){ viewPic(n, row, view); });
+      row.appendChild(view);
+
+      var dl = document.createElement('a');
+      dl.href = picUrl(n);
+      dl.download = n;
+      dl.textContent = 'Save';
+      dl.style.cssText = 'flex:none;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:13px';
+      row.appendChild(dl);
+
+      var del = document.createElement('button');
+      del.className = 'danger';
+      del.textContent = 'Clear';
+      del.addEventListener('click', function(){ clearPic(n, del); });
+      row.appendChild(del);
+
+      box.appendChild(row);
+    });
+    var count = document.createElement('p');
+    count.className = 'note';
+    count.style.marginTop = '9px';
+    count.textContent = names.length + ' on the robot. About twelve seconds each to fetch.';
+    box.appendChild(count);
+  });
+}
+
+function viewPic(name, row, btn){
+  if (row.nextSibling && row.nextSibling.dataset && row.nextSibling.dataset.pic === name){
+    row.nextSibling.remove();
+    btn.textContent = 'View';
+    return;
+  }
+  btn.textContent = '...';
+  var holder = document.createElement('div');
+  holder.dataset.pic = name;
+  holder.style.cssText = 'padding:0 0 11px';
+  holder.innerHTML = '<p class="note">fetching over Bluetooth, about twelve seconds&hellip;</p>';
+  row.after(holder);
+
+  var img = new Image();
+  var t0 = Date.now();
+  img.onload = function(){
+    holder.innerHTML = '';
+    img.style.cssText = 'width:100%;display:block;border-radius:10px';
+    holder.appendChild(img);
+    var cap = document.createElement('p');
+    cap.className = 'note';
+    cap.textContent = img.naturalWidth + ' x ' + img.naturalHeight + ', ' +
+                      ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+    holder.appendChild(cap);
+    btn.textContent = 'Hide';
+  };
+  img.onerror = function(){
+    holder.innerHTML = '<p class="note err">could not read ' + name +
+                       ' - it may be an empty stub</p>';
+    btn.textContent = 'View';
+  };
+  img.src = picUrl(name);
+}
+
+/* Two taps: the first arms, the second goes through. There is no undo -
+   the bytes are gone and the file stays behind as a zero-length stub. */
+function clearPic(name, btn){
+  if (btn.dataset.armed !== '1'){
+    btn.dataset.armed = '1';
+    btn.textContent = 'Sure?';
+    setTimeout(function(){
+      if (btn.dataset.armed === '1'){ btn.dataset.armed = ''; btn.textContent = 'Clear'; }
+    }, 4000);
+    return;
+  }
+  btn.dataset.armed = '';
+  btn.textContent = '...';
+  api('/api/clear?confirm=1&path=' + encodeURIComponent('pictures/' + name)).then(function(s){
+    logLine(s.ok ? (name + ' cleared') : ('clear failed: ' + (s.note || '')));
+    refreshPics();
+  });
+}
+
+function takePicture(){
+  logLine('asking the robot for a picture');
+  cmd({ a:'reg', m:0, r:3, v:1 }).then(function(s){
+    if (!s.ok){ logLine('shutter refused: ' + (s.note || '')); return; }
+    setTimeout(function(){
+      cmd({ a:'reg', m:0, r:5 }).then(function(p){
+        var i = (p.values || [])[0];
+        if (i === 254) logLine('the robot says it is holding too many pictures - clear some');
+        else if (i === 255) logLine('the robot reported an error taking the picture');
+        else logLine('picture ' + i + ' taken');
+        refreshPics();
+      });
+    }, 3000);
+  });
+}
+
 function backupSlot(n){
   api('/api/get?path=' + encodeURIComponent(slotPath(n))).then(function(s){
     if (!s.ok){ logLine('backup failed: ' + (s.note || '')); return; }
@@ -1086,6 +1234,8 @@ el('upsend').addEventListener('click', function(){
 
 el('refreshslots').addEventListener('click', refreshSlots);
 el('progstop').addEventListener('click', stopProgram);
+el('refreshpics').addEventListener('click', refreshPics);
+el('takepic').addEventListener('click', takePicture);
 el('clearlog').addEventListener('click', function(){ el('log').textContent = ''; });
 
 /* ---------------------------------------------------------------- */

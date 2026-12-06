@@ -49,7 +49,7 @@
 
 /* Bumped on every build, reported in /api/state. The only reliable way
    to tell whether an over-the-air update actually took. */
-static const char *FW_VERSION = "2.3-runprog";
+static const char *FW_VERSION = "2.5-camera";
 
 static const char *AP_SSID = "IQbot-Bridge";
 static const char *AP_PASS = "idroid01";
@@ -718,6 +718,58 @@ static void handleGet() {
            + String(body.length()) + ",\"text\":\"" + jsonEscape(body) + "\"}");
 }
 
+/* Binary file read, streamed. /api/get wraps the file in JSON and dies on
+   anything that is not text; this writes the bytes out as they arrive and
+   buffers none of them, which is what makes the camera's JPEGs reachable. */
+static bool rawBusy = false;
+
+static void handleRaw() {
+  if (!requireLink()) { needRobot(); return; }
+  String path = server.arg("path");
+  if (path.length() == 0) { bad("no path given"); return; }
+
+  /* A belt-and-braces guard that, measured, never actually fires: the
+     web server is single-threaded, so a second request waits in the
+     accept backlog and this handler has already returned by the time it
+     runs. Two overlapping reads were tested and both completed, the
+     second after 70 s of queueing.
+
+     It stays because the real hazard is upstream of here. A page that
+     asked for thirty thumbnails at once left six browser connections
+     parked against a server that spends twelve seconds per file, and
+     took the board down hard enough to need the power pulled. Heap was
+     ruled out afterwards - it sits flat at ~27 kB across repeated
+     reads - so the cost is sockets and time, not memory. The fix that
+     matters is in the page: fetch one picture, on request, never a
+     grid. */
+  if (rawBusy) {
+    server.send(503, "text/plain", "busy with another file - one at a time");
+    return;
+  }
+  rawBusy = true;
+
+  String type = "application/octet-stream";
+  String lower = path;
+  lower.toLowerCase();
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) type = "image/jpeg";
+  else if (lower.endsWith(".txt") || lower.endsWith(".c")) type = "text/plain";
+
+  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, type, "");
+
+  bool okRead = robot.streamFile(path, [](const uint8_t *buf, size_t n) {
+    server.sendContent((const char *)buf, n);
+    return true;
+  });
+
+  server.sendContent("");       /* terminate the chunked response */
+  rawBusy = false;
+  if (!okRead) {
+    Serial.println("raw read failed: " + robot.lastError());
+  }
+}
+
 static void handlePut() {
   if (!requireLink()) { needRobot(); return; }
   String path = server.arg("path");
@@ -792,6 +844,7 @@ void setup() {
   server.on("/api/sensors", handleSensors);
   server.on("/api/dir", handleDir);
   server.on("/api/get", handleGet);
+  server.on("/api/raw", handleRaw);
   server.on("/api/put", HTTP_POST, handlePut);
   server.on("/api/clear", handleClear);
   server.onNotFound([]() { server.send(404, "text/plain", "no such endpoint"); });
