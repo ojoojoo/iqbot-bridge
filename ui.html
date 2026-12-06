@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="I-Droid">
+<meta name="theme-color" content="#101418">
+<title>I-Droid:01</title>
+<style>
+:root{
+  --bg:#101418; --panel:#191f26; --panel2:#212a33; --line:#2c3845;
+  --ink:#e8edf2; --dim:#8b9aab; --accent:#4da3ff; --warn:#ffb454;
+  --bad:#ff6b6b; --good:#5fd38d;
+  --pad:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  user-select:none;-webkit-user-select:none;
+  padding-top:env(safe-area-inset-top,0px);
+  overscroll-behavior:none;
+}
+header{
+  position:sticky;top:0;z-index:20;background:rgba(16,20,24,.94);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+}
+header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+.pill{
+  margin-left:auto;display:flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--dim);background:var(--panel2);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}
+.dot.on{background:var(--good)}
+.dot.busy{background:var(--warn)}
+/* Phone-first, but keep it readable on a laptop instead of stretching
+   the controls across a 27-inch monitor. */
+main{padding:14px 14px calc(78px + var(--pad));max-width:560px;margin:0 auto}
+header{padding-left:max(14px,calc((100vw - 560px) / 2));
+       padding-right:max(14px,calc((100vw - 560px) / 2))}
+nav{padding-left:max(0px,calc((100vw - 560px) / 2));
+    padding-right:max(0px,calc((100vw - 560px) / 2))}
+section{display:none}
+section.live{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--dim);margin:0 0 10px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{
+  font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);
+  border:1px solid var(--line);border-radius:11px;
+  min-height:48px;padding:10px 12px;flex:1;
+  touch-action:manipulation;cursor:pointer;
+}
+button:active{background:#2e3b49;transform:scale(.97)}
+button.hot{background:#1d3a57;border-color:#2d5c88;color:#cfe6ff}
+button.danger{background:#3a1f22;border-color:#5e2f33;color:#ffc9c9}
+button.wide{width:100%}
+button.sm{min-height:40px;font-size:14px}
+button[disabled]{opacity:.4}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;min-height:42px}
+.seg button.sel{background:var(--accent);color:#06121f;font-weight:600}
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(16,20,24,.96);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding-bottom:var(--pad);
+}
+nav button{
+  background:transparent;border:0;border-radius:0;color:var(--dim);
+  font-size:11px;min-height:56px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+}
+nav button.sel{color:var(--accent)}
+nav .ic{font-size:19px;line-height:1}
+label{font-size:13px;color:var(--dim);display:block;margin-bottom:5px}
+input[type=text],input[type=password],input[type=search],input[type=number],select{
+  font:inherit;width:100%;color:var(--ink);background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;padding:11px;min-height:46px;
+}
+input[type=range]{width:100%;height:42px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pad button{min-height:62px;font-size:22px}
+.pad .blank{visibility:hidden}
+.readout{font-variant-numeric:tabular-nums;font-size:14px;color:var(--dim)}
+.bar{height:9px;background:var(--panel2);border-radius:999px;overflow:hidden;margin:5px 0 11px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.bar i.lo{background:var(--bad)}
+.bar i.mid{background:var(--warn)}
+.list{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;
+  border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.list button{
+  display:block;width:100%;text-align:left;background:transparent;
+  border:0;border-bottom:1px solid var(--line);border-radius:0;
+  min-height:46px;font-size:15px;
+}
+.list button:last-child{border-bottom:0}
+.list .idx{color:var(--dim);font-size:12px;margin-right:8px;font-variant-numeric:tabular-nums}
+.slot{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.slot .nm{flex:1;min-width:0;font-size:15px}
+.slot .nm small{display:block;color:var(--dim);font-size:12px}
+.slot button{flex:none;min-height:38px;font-size:13px;padding:7px 11px}
+#log{
+  font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+  white-space:pre-wrap;word-break:break-word;color:var(--dim);
+  max-height:30vh;overflow:auto;-webkit-overflow-scrolling:touch;
+}
+.note{font-size:13px;color:var(--dim);margin:7px 0 0}
+.note.err{color:var(--bad)}
+.sheet{
+  position:fixed;inset:0;z-index:40;background:rgba(8,11,14,.72);
+  display:none;align-items:flex-end;
+}
+.sheet.live{display:flex}
+.sheet .inner{
+  background:var(--panel);width:100%;max-height:88vh;overflow:auto;
+  border-radius:18px 18px 0 0;padding:16px 14px calc(18px + var(--pad));
+  border-top:1px solid var(--line);
+}
+.sheet h2{margin-top:0}
+.chk{display:flex;align-items:center;gap:11px;min-height:46px;font-size:15px}
+.chk input{width:22px;height:22px;flex:none}
+/* A discovered device: the whole row is the tap target. */
+.pick{display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  min-height:58px;margin-bottom:8px}
+.pick .tick{flex:none;width:22px;color:transparent;font-size:17px}
+.pick.sel{background:#1d3a57;border-color:#2d5c88}
+.pick.sel .tick{color:var(--accent)}
+.pick .who{min-width:0}
+.pick .who small{display:block;color:var(--dim);font-size:12px;
+  font-family:ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>I-Droid:01</h1>
+  <button class="pill" id="pill" style="flex:none;min-height:0;padding:5px 11px">
+    <span class="dot" id="dot"></span><span id="pilltxt">checking</span>
+  </button>
+</header>
+
+<main>
+
+<!-- ------------------------------------------------ DRIVE -->
+<section id="t-drive" class="live">
+  <div class="card">
+    <h2>Speed</h2>
+    <div class="seg" id="spd">
+      <button data-s="1" class="sel">Slow</button>
+      <button data-s="2">Fast</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Drive &mdash; hold to move</h2>
+    <div class="pad">
+      <span class="blank"></span>
+      <button data-hold="drive" data-f="1">&uarr;</button>
+      <span class="blank"></span>
+      <button data-hold="curve" data-f="1" data-t="64">&larr;</button>
+      <button class="danger" id="estop">STOP</button>
+      <button data-hold="curve" data-f="1" data-t="65">&rarr;</button>
+      <span class="blank"></span>
+      <button data-hold="drive" data-f="0">&darr;</button>
+      <span class="blank"></span>
+    </div>
+    <p class="note">Let go and it stops. If this page goes quiet for 1.5 s the bridge stops the wheels by itself.</p>
+  </div>
+  <div class="card">
+    <h2>Head</h2>
+    <p class="readout" id="headpos" style="margin:0 0 10px">Pan 6 of 12 &middot; Tilt 2 of 4</p>
+    <div class="grid2">
+      <button data-head="tiltup">Tilt up</button>
+      <button data-head="tiltdown">Tilt down</button>
+      <button data-head="panleft">&larr;&nbsp; Pan left</button>
+      <button data-head="panright">Pan right &nbsp;&rarr;</button>
+    </div>
+    <button class="wide sm" data-head="centre" style="margin-top:8px">Centre head</button>
+    <p class="note">One step per tap. The robot has no way to report where the head actually is, so the count above is this page's own tally &mdash; centre it if the two drift apart.</p>
+  </div>
+  <div class="card">
+    <h2>Gentle curve &mdash; hold</h2>
+    <div class="grid2">
+      <button data-hold="curve" data-f="1" data-t="32">Soft left</button>
+      <button data-hold="curve" data-f="1" data-t="33">Soft right</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Turn on the spot</h2>
+    <div class="grid4">
+      <button data-tap="spin" data-cw="0" data-v="17">&#8634;&nbsp;45</button>
+      <button data-tap="spin" data-cw="0" data-v="18">&#8634;&nbsp;90</button>
+      <button data-tap="spin" data-cw="0" data-v="19">&#8634;135</button>
+      <button data-tap="spin" data-cw="0" data-v="20">&#8634;180</button>
+      <button data-tap="spin" data-cw="1" data-v="17">&#8635;&nbsp;45</button>
+      <button data-tap="spin" data-cw="1" data-v="18">&#8635;&nbsp;90</button>
+      <button data-tap="spin" data-cw="1" data-v="19">&#8635;135</button>
+      <button data-tap="spin" data-cw="1" data-v="20">&#8635;180</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Arms &mdash; hold to move</h2>
+    <label>Left arm</label>
+    <div class="grid2">
+      <button data-hold="arm" data-left="1" data-p="2">&uarr;&nbsp; Up</button>
+      <button data-hold="arm" data-left="1" data-p="4">&darr;&nbsp; Down</button>
+    </div>
+    <label style="margin-top:10px">Right arm</label>
+    <div class="grid2">
+      <button data-hold="arm" data-left="0" data-p="2">&uarr;&nbsp; Up</button>
+      <button data-hold="arm" data-left="0" data-p="4">&darr;&nbsp; Down</button>
+    </div>
+    <p class="note">These registers carry motion, not position &mdash; up, down or stop, nothing in between. Hold to drive the arm, let go to stop it.</p>
+  </div>
+  <div class="card">
+    <h2>Hip</h2>
+    <div class="grid2">
+      <button data-tap="hip" data-v="4">Stand up</button>
+      <button data-tap="hip" data-v="8">Sit down</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Eyes and ears</h2>
+    <div class="grid3">
+      <button data-led="8" data-mode="on">Green on</button>
+      <button data-led="4" data-mode="on">Red on</button>
+      <button data-led="2" data-mode="on">Yellow on</button>
+      <button data-led="128" data-mode="on">Green on</button>
+      <button data-led="64" data-mode="on">Red on</button>
+      <button data-led="32" data-mode="on">Yellow on</button>
+    </div>
+    <p class="note">Top row is the left eye, bottom the right.</p>
+    <div class="grid3" style="margin-top:8px">
+      <button data-led="17" data-mode="on">Ears on</button>
+      <button data-led="255" data-mode="blink">Blink all</button>
+      <button data-led="255" data-mode="off">All off</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Chassis</h2>
+    <div class="grid2">
+      <button data-tap="lights" data-v="1">Nav lights on</button>
+      <button data-tap="lights" data-v="2">Nav lights off</button>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <button data-tap="tool" data-left="1" data-on="1">L tool on</button>
+      <button data-tap="tool" data-left="1" data-on="0">L tool off</button>
+      <button data-tap="tool" data-left="0" data-on="1">R tool on</button>
+      <button data-tap="tool" data-left="0" data-on="0">R tool off</button>
+    </div>
+  </div>
+</section>
+
+<!-- ------------------------------------------------ VOICE -->
+<section id="t-voice">
+  <div class="card">
+    <h2>Say something</h2>
+    <input type="search" id="pfilter" placeholder="Filter 140 phrases&hellip;" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="list" id="plist" style="margin-top:9px"></div>
+  </div>
+  <div class="card">
+    <h2>Sounds</h2>
+    <div class="list" id="slist" style="max-height:30vh"></div>
+  </div>
+  <div class="card">
+    <h2>Recorded messages</h2>
+    <label>Slot</label>
+    <div class="seg" id="msgslot">
+      <button class="sel" data-s="1">Slot 1</button>
+      <button data-s="2">Slot 2</button>
+    </div>
+    <div class="grid4" style="margin-top:8px">
+      <button data-tap="msg" data-act="128">Play</button>
+      <button data-tap="msg" data-act="64">Record</button>
+      <button class="danger" data-tap="msg" data-act="32">Delete</button>
+      <button data-tap="msg" data-act="0">Stop</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Chest display</h2>
+    <div class="grid2">
+      <button data-tap="lcdctl" data-v="16" class="sm">Take control</button>
+      <button data-tap="lcdctl" data-v="1" class="sm">Give back</button>
+    </div>
+    <label style="margin-top:10px">Top row</label>
+    <input type="text" id="lcd1" maxlength="16" placeholder="16 characters" autocapitalize="off" spellcheck="false">
+    <label style="margin-top:8px">Bottom row</label>
+    <input type="text" id="lcd2" maxlength="16" placeholder="16 characters" autocapitalize="off" spellcheck="false">
+    <button class="hot wide" id="lcdsend" style="margin-top:10px">Show it</button>
+  </div>
+  <div class="card">
+    <h2>Other</h2>
+    <div class="grid2">
+      <button data-tap="saytemp">Say temperature</button>
+      <button class="danger" data-tap="sleep">Sleep</button>
+    </div>
+  </div>
+</section>
+
+<!-- ------------------------------------------------ SENSORS -->
+<section id="t-sense">
+  <div class="card">
+    <h2>Sonar</h2>
+    <label>Left &mdash; <span class="readout" id="sl">&mdash;</span></label>
+    <div class="bar"><i id="bl"></i></div>
+    <label>Centre &mdash; <span class="readout" id="sc">&mdash;</span></label>
+    <div class="bar"><i id="bc"></i></div>
+    <label>Right &mdash; <span class="readout" id="sr">&mdash;</span></label>
+    <div class="bar"><i id="br"></i></div>
+    <div class="row">
+      <button id="readnow">Read now</button>
+      <button id="autoread">Auto off</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Base behaviour &mdash; register 2/5</h2>
+    <div class="chk"><input type="checkbox" id="cbsonar"><span>Sonar power</span></div>
+    <div class="chk"><input type="checkbox" id="cbavoid"><span>Obstacle avoidance</span></div>
+    <p class="note">Leave avoidance off while running your own programs, or the robot's built-in behaviour fights the program for the wheels.</p>
+  </div>
+  <div class="card">
+    <h2>Batteries</h2>
+    <label>Mind &mdash; <span class="readout" id="bm">&mdash;</span></label>
+    <div class="bar"><i id="bbm"></i></div>
+    <label>Motors &mdash; <span class="readout" id="bb">&mdash;</span></label>
+    <div class="bar"><i id="bbb"></i></div>
+    <label>Temperature &mdash; <span class="readout" id="tp">&mdash;</span></label>
+  </div>
+  <div class="card">
+    <h2>Register explorer</h2>
+    <div class="row">
+      <div style="flex:1"><label>Module</label><input type="number" id="rm" min="0" max="7" value="2"></div>
+      <div style="flex:1"><label>Register</label><input type="number" id="rr" min="0" max="31" value="5"></div>
+      <div style="flex:1"><label>Value</label><input type="number" id="rv" min="0" max="255" placeholder="read"></div>
+    </div>
+    <div class="row">
+      <button id="regread">Read</button>
+      <button id="regwrite" class="hot">Write</button>
+    </div>
+    <p class="note" id="regout">regaddr = ((module &amp; 7) &lt;&lt; 5) | (register &amp; 31)</p>
+  </div>
+</section>
+
+<!-- ------------------------------------------------ FILES -->
+<section id="t-files">
+  <div class="card">
+    <h2>Program slots</h2>
+    <div id="slots"><p class="note">Connect, then refresh to list what is on the robot.</p></div>
+    <div class="grid2" style="margin-top:10px">
+      <button id="refreshslots">Refresh from robot</button>
+      <button class="danger" id="progstop">Stop program</button>
+    </div>
+    <p class="note">A running program drives the robot itself and ignores this page. Only one runs at a time, and nothing can be read back to say which &mdash; Stop stops whatever is going.</p>
+  </div>
+  <div class="card">
+    <h2>Upload a program</h2>
+    <label>Slot</label>
+    <select id="upslot"></select>
+    <label style="margin-top:9px">Source</label>
+    <textarea id="upsrc" rows="8" placeholder="Paste C-like source, or restore a backup below"
+      style="font:12px/1.5 ui-monospace,Menlo,monospace;width:100%;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px"></textarea>
+    <div class="chk"><input type="checkbox" id="upover"><span>Overwrite if the slot is taken</span></div>
+    <button class="hot wide" id="upsend">Upload to robot</button>
+    <p class="note">Without the tick, an occupied slot is reported back and nothing is written.</p>
+  </div>
+  <div class="card">
+    <h2>Backups on this phone</h2>
+    <div id="backups"><p class="note">None yet. Back up a slot above and it is stored in this browser.</p></div>
+  </div>
+  <div class="card">
+    <h2>Protocol log</h2>
+    <div id="log"></div>
+    <button class="wide sm" id="clearlog" style="margin-top:9px">Clear</button>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="sel" data-tab="drive"><span class="ic">&#9650;</span>Drive</button>
+  <button data-tab="voice"><span class="ic">&#9834;</span>Voice</button>
+  <button data-tab="sense"><span class="ic">&#9678;</span>Sensors</button>
+  <button data-tab="files"><span class="ic">&#9636;</span>Files</button>
+</nav>
+
+<!-- ------------------------------------------------ LINK SHEET -->
+<div class="sheet" id="sheet">
+  <div class="inner">
+    <h2>Connection</h2>
+    <p class="note" id="linkinfo">&mdash;</p>
+    <div class="row" style="margin-top:11px">
+      <button id="scan">Scan for the robot</button>
+    </div>
+    <div id="devices"></div>
+    <div class="row">
+      <button class="hot" id="conn">Connect</button>
+      <button class="danger" id="disc">Disconnect</button>
+    </div>
+    <div class="chk" style="margin-top:6px">
+      <input type="checkbox" id="cbkeep"><span>Keep the link open</span>
+    </div>
+    <p class="note" id="keepnote">The robot takes one Bluetooth connection at a
+      time. <b>Off</b>: the bridge opens the link when a command needs it and
+      lets go after five minutes, so the phone app can have the robot &mdash;
+      the cost is a few seconds' reconnect after a quiet spell.
+      <b>On</b>: the link is held permanently, commands are instant, and
+      nothing else can connect to the robot while this board is powered.</p>
+
+    <h2 style="margin-top:20px">Wi-Fi</h2>
+    <p class="note">The access point runs only while the bridge is not on a
+      network, and comes back by itself if a join fails &mdash; so a wrong
+      password cannot lock you out. It does not stay up alongside your Wi-Fi:
+      an access point and Bluetooth Classic on one radio is rated unstable by
+      Espressif, and it really is.</p>
+    <button class="wide" id="wscan" style="margin-top:9px">Scan for networks</button>
+    <div id="nets"></div>
+    <label style="margin-top:10px">Network name</label>
+    <input type="text" id="wssid" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label style="margin-top:8px">Password</label>
+    <input type="password" id="wpass" autocomplete="off">
+
+    <h2 style="margin-top:20px">Name and DNS</h2>
+    <div class="row">
+      <div style="flex:1">
+        <label>Hostname</label>
+        <input type="text" id="whost" placeholder="iqbot" autocapitalize="off" spellcheck="false">
+      </div>
+      <div style="flex:1.4">
+        <label>DNS zone</label>
+        <input type="text" id="wzone" placeholder="domain.local" autocapitalize="off" spellcheck="false">
+      </div>
+    </div>
+    <label>DNS server</label>
+    <input type="text" id="wdns" placeholder="10.0.0.10" inputmode="decimal" spellcheck="false">
+    <p class="note">On a boot the bridge sends an RFC 2136 update to that
+      server. An AD-integrated zone set to <b>Secure only</b> will answer
+      REFUSED &mdash; a microcontroller cannot do GSS-TSIG. Either allow
+      nonsecure updates for the zone, or use a fixed address below and add
+      one static A record by hand.</p>
+
+    <h2 style="margin-top:20px">Fixed address &mdash; optional</h2>
+    <p class="note">Leave empty for DHCP. If your DHCP server cannot register
+      DNS records &mdash; many routers and firewalls can't &mdash; a fixed
+      address plus one static A record is the sturdiest way to be found by
+      name.</p>
+    <div class="row" style="margin-top:9px">
+      <div style="flex:1"><label>IP</label>
+        <input type="text" id="wip" placeholder="10.0.0.50" inputmode="decimal" spellcheck="false"></div>
+      <div style="flex:1"><label>Gateway</label>
+        <input type="text" id="wgw" placeholder="10.0.0.1" inputmode="decimal" spellcheck="false"></div>
+    </div>
+    <label>Subnet mask</label>
+    <input type="text" id="wmask" placeholder="255.255.255.0" inputmode="decimal" spellcheck="false">
+
+    <button class="hot wide" id="wsave" style="margin-top:12px">Save and reboot</button>
+    <button class="wide" id="wddns" style="margin-top:8px">Re-register with DNS now</button>
+    <p class="note" id="wifinote">&mdash;</p>
+
+    <button class="wide" id="closesheet" style="margin-top:18px">Close</button>
+  </div>
+</div>
+
+<script>
+/* ---------------------------------------------------------------- */
+/* phrase and sound banks, generated from the Android app's source  */
+/* ---------------------------------------------------------------- */
+/*BANKS*/
+
+/* ---------------------------------------------------------------- */
+/* plumbing                                                          */
+/* ---------------------------------------------------------------- */
+var busy = 0;
+
+function el(id){ return document.getElementById(id); }
+
+function logLine(s){
+  var l = el('log');
+  var t = new Date().toTimeString().slice(0,8);
+  l.textContent = t + '  ' + s + '\n' + l.textContent;
+  if (l.textContent.length > 8000) l.textContent = l.textContent.slice(0,8000);
+}
+
+var hasSaved = false;
+
+function setDot(state){
+  var d = el('dot');
+  d.className = 'dot' + (state === 'on' ? ' on' : state === 'busy' ? ' busy' : '');
+}
+
+/* What the dot shows when nothing is in flight. */
+function settleDot(){
+  setDot(linked ? 'on' : (hasSaved ? 'busy' : 'off'));
+}
+
+function api(path, opts){
+  busy++;
+  setDot('busy');
+  return fetch(path, opts).then(function(r){ return r.json(); }).then(function(j){
+    busy--;
+    if (!busy) settleDot();
+    if (j && j.note) logLine(j.note);
+    return j;
+  }).catch(function(e){
+    busy--;
+    setDot('off');
+    logLine('request failed: ' + e);
+    return { ok:false, note:String(e) };
+  });
+}
+
+function cmd(params){
+  var q = Object.keys(params).map(function(k){
+    return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+  }).join('&');
+  return api('/api/cmd?' + q);
+}
+
+/* ---------------------------------------------------------------- */
+/* state                                                             */
+/* ---------------------------------------------------------------- */
+var linked = false;
+var speed = 1;
+
+/* Show the saved settings once, and never again: the poll runs every
+   four seconds and must not snatch a field away mid-edit. */
+var settingsFilled = false;
+
+function fillSettings(s){
+  if (settingsFilled) return;
+  settingsFilled = true;
+  var map = { wssid:s.ssid, whost:s.host, wzone:s.zone, wdns:s.dnsip,
+              wip:s.staticip, wgw:s.gw, wmask:s.mask };
+  Object.keys(map).forEach(function(id){
+    if (map[id] && !el(id).value) el(id).value = map[id];
+  });
+}
+
+function refreshState(){
+  return api('/api/state').then(function(s){
+    if (typeof s.linked === 'undefined') return s;
+    linked = !!s.linked;
+    hasSaved = !!s.saved;
+    /* Amber, not red, when the link has simply been released: the robot
+       is known and the next command brings it straight back. */
+    if (!busy) settleDot();
+    el('pilltxt').textContent =
+      linked ? 'linked' : (s.saved ? 'idle' : (s.ap ? 'setup' : 'no robot'));
+    var bits = [];
+    if (linked) bits.push('Robot linked at ' + s.peer);
+    else if (s.saved) bits.push('Robot idle at ' + s.saved + ' - it reconnects on the next command');
+    else bits.push('No robot picked yet');
+    if (!s.transfer && linked) bits.push('TRANSFER withheld - file tools off');
+    if (s.sta) bits.push('On "' + s.ssid + '" at ' + s.ip + ', ' + s.rssi + ' dBm');
+    else bits.push('Access point mode at ' + (s.apip || '192.168.4.1'));
+    if (s.sta && s.fqdn) bits.push('Known as ' + s.fqdn);
+    bits.push('up ' + s.uptime + ' s, ' + s.heap + ' bytes free');
+    /* Tells "it keeps disconnecting" apart from "I keep releasing it". */
+    if (s.releases || s.drops){
+      bits.push(s.releases + ' idle release' + (s.releases === 1 ? '' : 's')
+                + ', ' + s.drops + ' unexpected drop' + (s.drops === 1 ? '' : 's'));
+    }
+    el('cbkeep').checked = !!s.keep;
+    if (s.note) bits.push('Last: ' + s.note);
+    if (s.setup) bits.push(s.setup);
+    if (s.ddns) bits.push('DNS: ' + s.ddns);
+    el('linkinfo').textContent = bits.join(' · ');
+    fillSettings(s);
+    if (s.saved && !chosen){
+      chosen = s.saved;
+      el('conn').textContent = 'Connect to ' + s.saved;
+    }
+    return s;
+  });
+}
+
+/* ---------------------------------------------------------------- */
+/* tabs                                                             */
+/* ---------------------------------------------------------------- */
+Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){
+  b.addEventListener('click', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(x){
+      x.classList.remove('sel');
+    });
+    b.classList.add('sel');
+    Array.prototype.forEach.call(document.querySelectorAll('main section'), function(s){
+      s.classList.remove('live');
+    });
+    el('t-' + b.dataset.tab).classList.add('live');
+    if (b.dataset.tab === 'sense') readBase5();
+  });
+});
+
+el('pill').addEventListener('click', function(){
+  el('sheet').classList.add('live');
+  refreshState();
+});
+el('closesheet').addEventListener('click', function(){
+  el('sheet').classList.remove('live');
+});
+
+/* ---------------------------------------------------------------- */
+/* driving: hold to move, release to stop                            */
+/* ---------------------------------------------------------------- */
+var holdTimer = null;
+var holdBtn = null;
+
+function holdFire(b){
+  var kind = b.dataset.hold;
+  if (kind === 'drive') cmd({ a:'drive', f:b.dataset.f, s:speed });
+  else if (kind === 'curve') cmd({ a:'curve', f:b.dataset.f, t:b.dataset.t });
+  else if (kind === 'arm') cmd({ a:'arm', left:b.dataset.left, p:b.dataset.p });
+}
+
+function startHold(b){
+  stopHold(false);
+  holdBtn = b;
+  holdFire(b);
+  holdTimer = setInterval(function(){ holdFire(b); }, 400);
+}
+
+/* An arm is stopped by writing 0 to its own register; the wheels are
+   stopped by the base stop. Sending the wrong one leaves the other
+   running, so the release has to know which button was held. */
+function stopHold(send){
+  if (holdTimer){ clearInterval(holdTimer); holdTimer = null; }
+  var b = holdBtn;
+  holdBtn = null;
+  if (!send) return;
+  if (b && b.dataset.hold === 'arm') cmd({ a:'arm', left:b.dataset.left, p:0 });
+  else cmd({ a:'stop' });
+}
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-hold]'), function(b){
+  b.addEventListener('pointerdown', function(e){ e.preventDefault(); startHold(b); });
+  b.addEventListener('pointerup', function(){ stopHold(true); });
+  b.addEventListener('pointercancel', function(){ stopHold(true); });
+  b.addEventListener('pointerleave', function(){ if (holdTimer) stopHold(true); });
+});
+el('estop').addEventListener('click', function(){ stopHold(true); });
+
+Array.prototype.forEach.call(el('spd').querySelectorAll('button'), function(b){
+  b.addEventListener('click', function(){
+    Array.prototype.forEach.call(el('spd').querySelectorAll('button'), function(x){
+      x.classList.remove('sel');
+    });
+    b.classList.add('sel');
+    speed = parseInt(b.dataset.s, 10);
+  });
+});
+
+/* ---------------------------------------------------------------- */
+/* plain taps                                                        */
+/* ---------------------------------------------------------------- */
+Array.prototype.forEach.call(document.querySelectorAll('[data-tap]'), function(b){
+  b.addEventListener('click', function(){
+    var p = { a:b.dataset.tap };
+    ['f','t','cw','v','left','on','act','slot','p','m','mode'].forEach(function(k){
+      if (typeof b.dataset[k] !== 'undefined') p[k] = b.dataset[k];
+    });
+    if (p.a === 'msg') p.slot = msgSlot;
+    cmd(p);
+  });
+});
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-led]'), function(b){
+  b.addEventListener('click', function(){
+    cmd({ a:'led', m:b.dataset.led, mode:b.dataset.mode });
+  });
+});
+
+/* ---------------------------------------------------------------- */
+/* head: one step per tap, position tracked here                     */
+/*                                                                   */
+/* The head takes an absolute position, but on a register chosen by  */
+/* the direction of travel: tilt up and tilt down are two registers, */
+/* as are pan left and pan right. Writing a lower number to the "up" */
+/* register is not the same as tilting down, which is why a single   */
+/* control that only ever wrote one of the pair behaved so oddly.    */
+/* Nothing reports the real position back, so this is a dead-reckoned*/
+/* tally; Centre head resets both ends of it at once.                */
+/* ---------------------------------------------------------------- */
+var PAN_MAX = 12, TILT_MAX = 4;
+var panPos = PAN_MAX / 2, tiltPos = TILT_MAX / 2;
+
+function headLabel(){
+  el('headpos').textContent =
+    'Pan ' + panPos + ' of ' + PAN_MAX + ' · Tilt ' + tiltPos + ' of ' + TILT_MAX;
+}
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-head]'), function(b){
+  b.addEventListener('click', function(){
+    var k = b.dataset.head;
+    if (k === 'tiltup'){
+      tiltPos = Math.min(TILT_MAX, tiltPos + 1);
+      cmd({ a:'tilt', up:1, p:tiltPos });
+    } else if (k === 'tiltdown'){
+      tiltPos = Math.max(0, tiltPos - 1);
+      cmd({ a:'tilt', up:0, p:tiltPos });
+    } else if (k === 'panleft'){
+      panPos = Math.max(0, panPos - 1);
+      cmd({ a:'pan', left:1, p:panPos });
+    } else if (k === 'panright'){
+      panPos = Math.min(PAN_MAX, panPos + 1);
+      cmd({ a:'pan', left:0, p:panPos });
+    } else {
+      panPos = PAN_MAX / 2;
+      tiltPos = TILT_MAX / 2;
+      cmd({ a:'pan', left:0, p:panPos }).then(function(){
+        cmd({ a:'tilt', up:1, p:tiltPos });
+      });
+    }
+    headLabel();
+  });
+});
+headLabel();
+
+/* ---------------------------------------------------------------- */
+/* recorded-message slot                                             */
+/* ---------------------------------------------------------------- */
+var msgSlot = 1;
+Array.prototype.forEach.call(el('msgslot').querySelectorAll('button'), function(b){
+  b.addEventListener('click', function(){
+    Array.prototype.forEach.call(el('msgslot').querySelectorAll('button'), function(x){
+      x.classList.remove('sel');
+    });
+    b.classList.add('sel');
+    msgSlot = parseInt(b.dataset.s, 10);
+  });
+});
+
+/* ---------------------------------------------------------------- */
+/* voice banks                                                       */
+/* ---------------------------------------------------------------- */
+function renderPhrases(filter){
+  var box = el('plist');
+  box.innerHTML = '';
+  var f = (filter || '').toLowerCase();
+  var shown = 0;
+  for (var i = 1; i < PHRASES.length; i++){
+    if (f && PHRASES[i].toLowerCase().indexOf(f) < 0) continue;
+    var b = document.createElement('button');
+    b.innerHTML = '<span class="idx">' + i + '</span>';
+    b.appendChild(document.createTextNode(PHRASES[i]));
+    b.dataset.i = i;
+    b.addEventListener('click', function(ev){
+      cmd({ a:'phrase', i:ev.currentTarget.dataset.i });
+    });
+    box.appendChild(b);
+    if (++shown >= 400) break;
+  }
+  if (!shown){
+    var p = document.createElement('p');
+    p.className = 'note';
+    p.style.padding = '11px';
+    p.textContent = 'Nothing matches "' + filter + '".';
+    box.appendChild(p);
+  }
+}
+
+el('pfilter').addEventListener('input', function(){ renderPhrases(el('pfilter').value); });
+el('pfilter').placeholder = 'Filter ' + (PHRASES.length - 1) + ' phrases…';
+
+function renderSounds(){
+  var box = el('slist');
+  box.innerHTML = '';
+  for (var i = 1; i < SOUNDS.length; i++){
+    var b = document.createElement('button');
+    b.innerHTML = '<span class="idx">' + i + '</span>';
+    b.appendChild(document.createTextNode(SOUNDS[i]));
+    b.dataset.i = i;
+    b.addEventListener('click', function(ev){
+      cmd({ a:'sound', i:ev.currentTarget.dataset.i });
+    });
+    box.appendChild(b);
+  }
+}
+
+el('lcdsend').addEventListener('click', function(){
+  cmd({ a:'lcd', top:el('lcd1').value, bottom:el('lcd2').value });
+});
+
+/* ---------------------------------------------------------------- */
+/* sensors                                                           */
+/* ---------------------------------------------------------------- */
+function bar(id, pct, lo){
+  var b = el(id);
+  b.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  b.className = pct < 25 ? 'lo' : (pct < 50 ? 'mid' : '');
+  if (lo) b.className = 'lo';
+}
+
+function readSensors(){
+  if (!linked) return;
+  api('/api/sensors').then(function(s){
+    if (!s.ok) return;
+    if (s.sonar){
+      /* The bars read as "how blocked am I", so a near object fills the
+         bar. Zero is NOT "touching" - it is the sensor reporting nothing
+         within range, which must show as an empty bar, not a full one. */
+      function show(txt, bid, cm){
+        if (cm > 0){
+          el(txt).textContent = cm + ' cm';
+          bar(bid, 100 - Math.min(100, cm * 100 / 150));
+        } else {
+          el(txt).textContent = 'clear';
+          bar(bid, 0);
+        }
+      }
+      show('sl', 'bl', s.l);
+      show('sc', 'bc', s.c);
+      show('sr', 'br', s.r);
+    }
+    if (s.batt){
+      el('bm').textContent = s.mindpc + '%  (raw ' + s.mind + ')';
+      el('bb').textContent = s.bodypc + '%  (raw ' + s.body + ')';
+      bar('bbm', s.mindpc);
+      bar('bbb', s.bodypc);
+    }
+    el('tp').textContent = s.haveTemp ? (s.temp + ' °C') : '—';
+  });
+}
+
+var autoTimer = null;
+el('readnow').addEventListener('click', readSensors);
+el('autoread').addEventListener('click', function(){
+  if (autoTimer){
+    clearInterval(autoTimer);
+    autoTimer = null;
+    el('autoread').textContent = 'Auto off';
+    el('autoread').classList.remove('hot');
+  } else {
+    autoTimer = setInterval(readSensors, 1200);
+    el('autoread').textContent = 'Auto on';
+    el('autoread').classList.add('hot');
+    readSensors();
+  }
+});
+
+function readBase5(){
+  if (!linked) return;
+  api('/api/cmd?a=reg&m=2&r=5&n=1').then(function(s){
+    if (!s.ok || !s.values) return;
+    var v = s.values[0];
+    el('cbsonar').checked = (v & 2) !== 0;
+    el('cbavoid').checked = (v & 1) !== 0;
+    logLine('base 2/5 = ' + v);
+  });
+}
+
+el('cbsonar').addEventListener('change', function(){
+  cmd({ a:'base5', bit:2, on:el('cbsonar').checked ? 1 : 0 }).then(readBase5);
+});
+el('cbavoid').addEventListener('change', function(){
+  cmd({ a:'base5', bit:1, on:el('cbavoid').checked ? 1 : 0 }).then(readBase5);
+});
+
+el('regread').addEventListener('click', function(){
+  api('/api/cmd?a=reg&m=' + el('rm').value + '&r=' + el('rr').value + '&n=1')
+    .then(function(s){
+      el('regout').textContent = s.ok && s.values
+        ? ('read ' + el('rm').value + '/' + el('rr').value + ' = ' + s.values[0])
+        : ('read failed: ' + (s.note || ''));
+    });
+});
+el('regwrite').addEventListener('click', function(){
+  var v = el('rv').value;
+  if (v === ''){ el('regout').textContent = 'enter a value to write'; return; }
+  cmd({ a:'reg', m:el('rm').value, r:el('rr').value, v:v }).then(function(s){
+    el('regout').textContent = s.ok ? 'written' : ('write failed: ' + (s.note || ''));
+  });
+});
+
+/* ---------------------------------------------------------------- */
+/* program slots and backups                                         */
+/* ---------------------------------------------------------------- */
+/* Ten, not eight: the robot's own LCD menu runs User Program P1 to P10
+   and the editor manual says ten is the limit it will hold. */
+var SLOTS = [1,2,3,4,5,6,7,8,9,10];
+
+function slotPath(n){ return 'programs/program' + n + '.c'; }
+
+function backupKey(n){ return 'iqbot.backup.' + n; }
+
+function readStore(k){
+  try { return window.localStorage.getItem(k); } catch(e){ return null; }
+}
+function writeStore(k, v){
+  try { window.localStorage.setItem(k, v); return true; } catch(e){
+    logLine('this browser refused to store the backup: ' + e);
+    return false;
+  }
+}
+
+function refreshSlots(){
+  if (!linked){ el('slots').innerHTML = '<p class="note">Not connected.</p>'; return; }
+  api('/api/dir?path=programs').then(function(s){
+    var box = el('slots');
+    box.innerHTML = '';
+    if (!s.ok){
+      box.innerHTML = '<p class="note err">' + (s.note || 'listing failed') + '</p>';
+      return;
+    }
+    var present = {};
+    (s.entries || []).forEach(function(e){ present[e.name] = true; });
+
+    SLOTS.forEach(function(n){
+      var name = 'program' + n + '.c';
+      var taken = !!present[name];
+      /* The compiler leaves the built program beside the source, under
+         the same name without the .c - that is what actually runs, and
+         source on its own will not start. */
+      var built = !!present['program' + n];
+      var row = document.createElement('div');
+      row.className = 'slot';
+
+      var nm = document.createElement('div');
+      nm.className = 'nm';
+      nm.innerHTML = '<b>Slot ' + n + '</b><small>' +
+        (taken ? name + (built ? ' &middot; compiled' : ' &middot; not compiled') : 'empty') +
+        (readStore(backupKey(n)) ? ' &middot; backed up here' : '') + '</small>';
+      row.appendChild(nm);
+
+      if (taken){
+        var run = document.createElement('button');
+        run.textContent = built ? 'Run' : 'Compile';
+        run.className = 'hot';
+        run.addEventListener('click', function(){
+          if (built) runSlot(n); else compileSlot(n);
+        });
+        row.appendChild(run);
+
+        var bk = document.createElement('button');
+        bk.textContent = 'Back up';
+        bk.addEventListener('click', function(){ backupSlot(n); });
+        row.appendChild(bk);
+      }
+      var rs = document.createElement('button');
+      rs.textContent = 'Load';
+      rs.addEventListener('click', function(){ loadSlotIntoEditor(n); });
+      row.appendChild(rs);
+
+      box.appendChild(row);
+    });
+    renderBackups();
+  });
+}
+
+/* ---------------------------------------------------------------- */
+/* running the robot's own programs                                  */
+/*                                                                   */
+/* Brain register 2 takes 0 stop / 1 start / 2 compile and register 4 */
+/* holds the slot, 1 to 10. Register 2 is write-only, so there is no  */
+/* way to ask the robot whether a program is running - the page can   */
+/* only report what it sent.                                         */
+/* ---------------------------------------------------------------- */
+/* The brain refuses writes to register 2 while it is busy with an
+   earlier program command - a compile takes it out of action for a
+   minute or so. The raw "refused write 0/2" is true but unhelpful, so
+   say what it nearly always means. */
+function progNote(s, what){
+  if (s.ok) return null;
+  var n = s.note || '';
+  if (n.indexOf('0/2') !== -1){
+    return what + ' refused - the robot is busy with the last program ' +
+           'command. A compile keeps it busy for a minute; try again.';
+  }
+  return what + ' failed: ' + n;
+}
+
+function runSlot(n){
+  logLine('starting program ' + n + ' on the robot');
+  cmd({ a:'prog', act:'run', slot:n }).then(function(s){
+    logLine(progNote(s, 'start') || 'program ' + n + ' started - it has the robot now');
+  });
+}
+
+function compileSlot(n){
+  logLine('compiling program ' + n + ' - this runs on the robot and takes a minute');
+  cmd({ a:'prog', act:'compile', slot:n }).then(function(s){
+    var bad = progNote(s, 'compile');
+    if (bad){ logLine(bad); return; }
+    logLine('compile of program ' + n + ' started; refresh in a minute to see whether it built');
+  });
+}
+
+function stopProgram(){
+  cmd({ a:'prog', act:'stop' }).then(function(s){
+    logLine(progNote(s, 'stop') || 'stop sent to the running program');
+  });
+}
+
+function backupSlot(n){
+  api('/api/get?path=' + encodeURIComponent(slotPath(n))).then(function(s){
+    if (!s.ok){ logLine('backup failed: ' + (s.note || '')); return; }
+    if (!s.bytes){ logLine('slot ' + n + ' is empty - nothing worth storing'); return; }
+    if (writeStore(backupKey(n), s.text)){
+      logLine('slot ' + n + ' backed up, ' + s.bytes + ' bytes');
+      refreshSlots();
+    }
+  });
+}
+
+function loadSlotIntoEditor(n){
+  api('/api/get?path=' + encodeURIComponent(slotPath(n))).then(function(s){
+    if (!s.ok){ logLine('read failed: ' + (s.note || '')); return; }
+    el('upsrc').value = s.text || '';
+    el('upslot').value = String(n);
+    logLine('slot ' + n + ' loaded into the editor, ' + s.bytes + ' bytes');
+    el('upsrc').scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+}
+
+function renderBackups(){
+  var box = el('backups');
+  box.innerHTML = '';
+  var any = false;
+  SLOTS.forEach(function(n){
+    var v = readStore(backupKey(n));
+    if (v === null) return;
+    any = true;
+    var row = document.createElement('div');
+    row.className = 'slot';
+    var nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.innerHTML = '<b>Slot ' + n + '</b><small>' + v.length + ' bytes</small>';
+    row.appendChild(nm);
+
+    var ed = document.createElement('button');
+    ed.textContent = 'To editor';
+    ed.addEventListener('click', function(){
+      el('upsrc').value = v;
+      el('upslot').value = String(n);
+    });
+    row.appendChild(ed);
+
+    var dl = document.createElement('button');
+    dl.textContent = 'Save file';
+    dl.addEventListener('click', function(){
+      var a = document.createElement('a');
+      a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(v);
+      a.download = 'program' + n + '.c';
+      a.click();
+    });
+    row.appendChild(dl);
+
+    box.appendChild(row);
+  });
+  if (!any) box.innerHTML = '<p class="note">None yet. Back up a slot above and it is stored in this browser.</p>';
+}
+
+(function fillSlotPicker(){
+  var sel = el('upslot');
+  SLOTS.forEach(function(n){
+    var o = document.createElement('option');
+    o.value = String(n);
+    o.textContent = 'Slot ' + n;
+    sel.appendChild(o);
+  });
+  sel.value = '3';
+})();
+
+el('upsend').addEventListener('click', function(){
+  var src = el('upsrc').value;
+  if (!src.length){ logLine('nothing to upload'); return; }
+  var n = el('upslot').value;
+  var over = el('upover').checked ? 1 : 0;
+  api('/api/put?path=' + encodeURIComponent(slotPath(n)) + '&overwrite=' + over, {
+    method:'POST',
+    headers:{ 'Content-Type':'text/plain' },
+    body:src
+  }).then(function(s){
+    if (s.ok) refreshSlots();
+  });
+});
+
+el('refreshslots').addEventListener('click', refreshSlots);
+el('progstop').addEventListener('click', stopProgram);
+el('clearlog').addEventListener('click', function(){ el('log').textContent = ''; });
+
+/* ---------------------------------------------------------------- */
+/* link sheet                                                        */
+/* ---------------------------------------------------------------- */
+var chosen = '';
+
+el('scan').addEventListener('click', function(){
+  el('devices').innerHTML = '<p class="note">Scanning for 8 seconds…</p>';
+  api('/api/scan').then(function(s){
+    var box = el('devices');
+    box.innerHTML = '';
+    if (!s.ok || !s.devices || !s.devices.length){
+      box.innerHTML = '<p class="note err">' + (s.note || 'nothing found. Is the robot awake?') + '</p>';
+      return;
+    }
+    /* The whole row is the button. A 38px "Use" chip at the right edge
+       was too small a target and gave no sign it had registered, which
+       is how a Connect once went out with no address at all. */
+    s.devices.forEach(function(d){
+      var row = document.createElement('button');
+      row.className = 'pick';
+      row.innerHTML = '<span class="tick">&#10003;</span><span class="who"><b>' +
+        d.name + '</b><small>' + d.addr + '</small></span>';
+      row.addEventListener('click', function(){
+        chosen = d.addr;
+        Array.prototype.forEach.call(box.querySelectorAll('.pick'), function(x){
+          x.classList.remove('sel');
+        });
+        row.classList.add('sel');
+        el('conn').textContent = 'Connect to ' + d.addr;
+      });
+      box.appendChild(row);
+      if (d.addr === chosen) row.classList.add('sel');
+    });
+  });
+});
+
+el('conn').addEventListener('click', function(){
+  api('/api/connect' + (chosen ? '?addr=' + encodeURIComponent(chosen) : ''))
+    .then(refreshState).then(function(){ if (linked) refreshSlots(); });
+});
+el('disc').addEventListener('click', function(){
+  api('/api/disconnect').then(refreshState);
+});
+
+el('cbkeep').addEventListener('change', function(){
+  api('/api/linkmode?keep=' + (el('cbkeep').checked ? 1 : 0)).then(refreshState);
+});
+/* Pick the network instead of typing it. Signal strength is shown so a
+   repeater or a neighbour's identically-named SSID can be told apart. */
+el('wscan').addEventListener('click', function(){
+  el('nets').innerHTML = '<p class="note">Scanning…</p>';
+  api('/api/wifiscan').then(function(s){
+    var box = el('nets');
+    box.innerHTML = '';
+    if (!s.ok){
+      box.innerHTML = '<p class="note err">' + (s.note || 'the scan failed') + '</p>';
+      return;
+    }
+    if (!s.networks || !s.networks.length){
+      box.innerHTML = '<p class="note err">No networks in range. The radio is '
+        + 'shared with Bluetooth, so if the robot was connected the first '
+        + 'scan can come back empty &mdash; try once more.</p>';
+      return;
+    }
+    s.networks.sort(function(a, b){ return b.rssi - a.rssi; });
+    s.networks.forEach(function(w){
+      if (!w.ssid) return;
+      var row = document.createElement('button');
+      row.className = 'pick';
+      row.innerHTML = '<span class="tick">&#10003;</span><span class="who"><b>' +
+        w.ssid + '</b><small>' + w.rssi + ' dBm' +
+        (w.open ? ' &middot; open' : '') + '</small></span>';
+      row.addEventListener('click', function(){
+        el('wssid').value = w.ssid;
+        Array.prototype.forEach.call(box.querySelectorAll('.pick'), function(x){
+          x.classList.remove('sel');
+        });
+        row.classList.add('sel');
+        el('wpass').focus();
+      });
+      box.appendChild(row);
+    });
+  });
+});
+
+function wifiQuery(){
+  var f = { ssid:'wssid', pass:'wpass', host:'whost', zone:'wzone',
+            dnsip:'wdns', ip:'wip', gw:'wgw', mask:'wmask' };
+  var parts = [];
+  Object.keys(f).forEach(function(k){
+    parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(el(f[k]).value.trim()));
+  });
+  return parts.join('&');
+}
+
+el('wsave').addEventListener('click', function(){
+  if (!el('wssid').value){
+    el('wifinote').textContent = 'Pick or type a network first.';
+    return;
+  }
+  api('/api/wifi?' + wifiQuery()).then(function(s){
+    el('wifinote').textContent = s.note || 'saved';
+  });
+});
+
+el('wddns').addEventListener('click', function(){
+  el('wifinote').textContent = 'Asking the DNS server…';
+  api('/api/ddns').then(function(s){
+    el('wifinote').textContent = s.note || (s.ok ? 'done' : 'failed');
+  });
+});
+
+/* ---------------------------------------------------------------- */
+/* go                                                               */
+/* ---------------------------------------------------------------- */
+renderPhrases('');
+renderSounds();
+renderBackups();
+refreshState();
+setInterval(refreshState, 4000);
+logLine('bridge UI ready');
+</script>
+</body>
+</html>

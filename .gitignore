@@ -1,0 +1,17 @@
+# Generated from ui.html by make_page.py - rebuild rather than edit.
+preview.html
+
+# Build and diagnostic output
+*.log
+__pycache__/
+*.pyc
+
+# Extracted material from the original DeAgostini CDs (manuals, rendered
+# pages, datasheets). Reference it locally; it is not ours to publish.
+docs-private/
+*.pdf
+gpio-*.png
+
+# Anything carrying a real network, address or credential
+secrets.*
+local.*
