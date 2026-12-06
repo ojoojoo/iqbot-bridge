@@ -21,6 +21,13 @@ seen/
 *.jpg
 *.jpeg
 
+# The exception: photographs chosen for the README. These are pictures of
+# the robot and the wiring, published deliberately, and they live in the
+# repository so they do not depend on an attachment URL that outlives
+# nothing. Everything else matched above stays ignored.
+!docs/*.jpg
+!docs/*.png
+
 # Scratch output from the pre-push scan; it is a copy of a diff and will
 # happily contain anything the diff contained.
 staged.txt

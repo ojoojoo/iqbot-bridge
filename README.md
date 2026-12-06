@@ -13,7 +13,7 @@ Bluetooth exactly as the original PC remote did. Its sibling project
 [**iqbot-control**](https://github.com/ojoojoo/iqbot-control) is an
 Android app that talks the same protocol directly, and carries the
 fuller write-up of how that protocol works.
-<img width="420" alt="The I-Droid:01 with the ESP32 bridge mounted on its chest, LCD reading BT Connected" src="docs/robot-with-esp32.png" />
+<img width="420" alt="The I-Droid:01 with the ESP32 bridge mounted on its chest, LCD reading BT Connected" src="docs/robot-with-esp32.jpg" />
 
 ## Why a bridge and not an iPhone app
 
@@ -30,7 +30,7 @@ codebase then works on every phone, tablet and laptop in the house, and
 there is no App Store, no developer account and no Mac in the way.
 
 ## Hardware
-<img width="420" alt="Close-up of the ESP32 on its breadboard, wired into the robot's chest connector" src="docs/esp32-wiring-closeup.png" />
+<img width="420" alt="Close-up of the ESP32 on its breadboard, wired into the robot's chest connector" src="docs/esp32-wiring-closeup.jpg" />
 
 | Needed | Not usable |
 | --- | --- |
