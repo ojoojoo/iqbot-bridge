@@ -264,39 +264,24 @@ files and fetches one only when asked.
 A read-back caveat: register 5 answers 254 for *too many pictures* once
 the store is full, and the file protocol has no delete at all — only
 open, close, read, write and list. `/api/clear` therefore truncates a
-file to zero bytes and leaves the directory entry behind, which may or
-may not satisfy the robot's own counter. Save anything worth keeping
-before clearing it.
+file to zero bytes and leaves the directory entry behind. That does
+**not** satisfy the robot's counter, which counts entries and not bytes;
+the measurements are below. Deleting really does need `unlink`, and the
+only thing here that can call it is a user program running as root.
 
-**Letting a local model drive it.** `llmdrive.py` hands the robot to a
-model running in Ollama, through the same HTTP API everything else uses.
-Eight tools are exposed — drive, spin, head, arms, phrases, sounds, LEDs,
-display — and the model is called once per round with the sonar readings.
+**Letting a local model drive it** is a separate project:
+[**iqbot-llm**](https://github.com/ojoojoo/iqbot-llm). It runs a model in
+Ollama against the HTTP API described here — nine tools, one call per
+round, vision through the camera — and needs nothing from this repository
+but a reachable bridge. Deciding what the robot should do and getting the
+bytes to the robot are different problems, so they are versioned apart.
 
-```
-set IQBOT_MODEL=qwen3:14b
-python llmdrive.py 40            40 rounds on the real robot
-python llmdrive.py 10 --mock     no robot needed, prints the decisions
-```
-
-Reflexes stay out of the model's hands. `drive_forward` reads the sonar
-itself and refuses when anything is in range, and the refusal goes back
-as the tool result, so the model is told *why* and picks something else.
-The deadman in the firmware is still the backstop underneath that.
-
-One number worth knowing, because it is the difference between a robot
-that feels alive and one that does not: **set `num_ctx`**. Ollama's
-default 32K context sizes a KV cache that, stacked on a 14B model, fills
-a 16 GB card to 96% and pushes the overflow into shared host memory. On
-an RTX A4000 that drops prefill to ~150 tok/s while generation still
-reports a healthy 39, which reads as "the GPU is fine" right up until
-you time a turn. Dropping to 6144 took prefill for the same 1306-token
-prompt from 8.48 s to 1.05 s, VRAM from 96% to 71%, and the loop from
-about 29 s per round to 3.3. Override with `IQBOT_CTX` if needed.
-
-`timeollama.py` prints that breakdown for one turn — prompt tokens,
-prefill time, generation time, tokens per second — which is the quickest
-way to tell a slow model from a badly sized context.
+One thing belongs here rather than there, because it is a property of the
+bridge: **reflexes stay out of the model's hands.** The driver reads the
+sonar itself and refuses a bad move before any motor turns, and the
+deadman in this firmware is the backstop underneath that. A robot whose
+only protection is a language model's good judgement will eventually
+drive down the stairs.
 
 **Running the robot's own programs.** The robot stores ten C-like
 programs and can compile and run them itself. Two Brain registers drive
