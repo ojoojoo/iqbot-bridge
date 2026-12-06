@@ -32,6 +32,10 @@ seen/
 # happily contain anything the diff contained.
 staged.txt
 
+# A local convenience shim that forwards to the iqbot-llm project. It is
+# not part of this repository and should not be published with it.
+drive.bat
+
 # Anything carrying a real network, address or credential
 secrets.*
 local.*
