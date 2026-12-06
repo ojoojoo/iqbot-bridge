@@ -13,6 +13,7 @@ Bluetooth exactly as the original PC remote did. Its sibling project
 [**iqbot-control**](https://github.com/ojoojoo/iqbot-control) is an
 Android app that talks the same protocol directly, and carries the
 fuller write-up of how that protocol works.
+<img width="1606" height="2856" alt="IQBot1" src="https://github.com/user-attachments/assets/cc1ffa35-5267-471a-b593-b620a6be75a8" />
 
 ## Why a bridge and not an iPhone app
 
@@ -29,6 +30,7 @@ codebase then works on every phone, tablet and laptop in the house, and
 there is no App Store, no developer account and no Mac in the way.
 
 ## Hardware
+<img width="1134" height="2016" alt="IQBot2" src="https://github.com/user-attachments/assets/239f78cc-d5eb-485a-a931-cb39490ec8ce" />
 
 | Needed | Not usable |
 | --- | --- |
