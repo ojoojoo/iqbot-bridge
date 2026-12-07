@@ -240,9 +240,19 @@ this cost an evening to work out:
   successful shot, which then lands in the lowest free slot.
 
 The file-transfer capability has no delete, but a user program runs as
-root and can call `unlink`. `examples/picfree.c` does exactly that, from a
-hard-coded whitelist of indices rather than a pattern, so it can only ever
-remove files that have already been archived off the robot.
+root and can call `unlink`. Two programs do this, and both are bounded by
+an explicit list or range rather than by scanning the directory:
+
+* `examples/picfree.c` — a hard-coded whitelist of indices, for a one-off
+  clear-out of pictures already archived off the robot.
+* `examples/picpurge.c` — clears slots 1 to 30 only, the scratch range an
+  automated session writes to. Compile it into a program slot once and it
+  can then be triggered with a single call:
+  `/api/cmd?a=prog&act=run&slot=8`. That is how a long unattended run
+  keeps the camera from filling: shoot, read, purge when full, carry on.
+
+Keep the ranges honest. Anything above slot 30 here is the owner's own
+photography, and neither program will touch it.
 
 Two things were in the way, both now dealt with:
 
