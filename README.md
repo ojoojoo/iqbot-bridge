@@ -254,6 +254,29 @@ an explicit list or range rather than by scanning the directory:
 Keep the ranges honest. Anything above slot 30 here is the owner's own
 photography, and neither program will touch it.
 
+**The base module can wedge, and it lies about it.** Observed after a long
+session: the base acknowledges every register write and actuates nothing.
+What makes this hard to diagnose is which things fail together — the
+wheels, the hip and the **sonar** all stop at once, because all three are
+the base module, while the head and the arms are different modules and
+carry on working. The robot looks alive, every command returns `ok`, and
+the sonar reads a flat `0 0 0` that a guard will read as "the way is
+clear" while the camera can plainly see furniture a foot away.
+
+The tell is the hip register, base 2/9:
+
+| | wedged | healthy |
+| --- | --- | --- |
+| hip register 2/9 | `128` | `24` |
+| sonar l/c/r | `0 0 0` regardless of what is there | varies |
+| commands | all return `ok` | all return `ok` |
+
+Nothing sent over the link clears it — not stopping programs, not
+rewriting base register 5, not standing the hip up. Only a power cycle.
+`motortest.py` walks each motor group in turn, which is the fastest way
+to see that head and arms move and the base does not; `robotstate.py`
+dumps the registers behind it.
+
 Two things were in the way, both now dealt with:
 
 * `/api/get` wraps a file in JSON and cannot carry binary — a JPEG comes
